@@ -1,8 +1,10 @@
 import { roundThousand } from './calculator';
 import type { PrintJob } from './types';
 
+export type PriceTierKey = 'rapido' | 'estandar' | 'premium';
+
 export type TierQuote = {
-  key: 'rapido' | 'estandar' | 'premium';
+  key: PriceTierKey;
   label: string;
   hint: string;
   unitRounded: number;
@@ -21,4 +23,26 @@ export function buildPriceTiers(unitRounded: number, quantity: number): TierQuot
 
 export function orderTotalRounded(jobs: PrintJob[], unitRounded: (job: PrintJob) => number) {
   return jobs.reduce((sum, job) => sum + unitRounded(job) * job.quantity, 0);
+}
+
+export function unitRoundedForTier(standardUnitRounded: number, tier: PriceTierKey) {
+  const match = buildPriceTiers(standardUnitRounded, 1).find(item => item.key === tier);
+  return match?.unitRounded ?? standardUnitRounded;
+}
+
+const TIER_LABELS: Record<PriceTierKey, string> = {
+  rapido: 'Rápido',
+  estandar: 'Recomendado',
+  premium: 'Premium',
+};
+
+export function tierLabel(tier: PriceTierKey) {
+  return TIER_LABELS[tier];
+}
+
+/** Nombre legible en cotización (sin extensión de archivo). */
+export function quoteProductName(name: string) {
+  const trimmed = name.trim();
+  if (!trimmed) return 'Pieza';
+  return trimmed.replace(/\.(stl|3mf|gcode)$/i, '') || trimmed;
 }

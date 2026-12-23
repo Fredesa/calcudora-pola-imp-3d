@@ -89,19 +89,16 @@ export function StepPiece({
             <button type="button" className="link-btn" disabled={busy} onClick={onRemoveJob}>Eliminar</button>
           </div>
           <Viewer positions={job.analysis.positions} toolpath={job.analysis.toolpath} />
-          {job.sourceFile && (
-            <label className="field">
-              <span>Etiqueta del archivo (referencia)</span>
-              <input
-                type="text"
-                value={job.sourceFile.storageName}
-                onChange={event => onUpdateJob({
-                  name: event.target.value || job.sourceFile!.originalName,
-                  sourceFile: { ...job.sourceFile!, storageName: event.target.value },
-                })}
-              />
-            </label>
-          )}
+          <label className="field quote-name-field">
+            <span>Nombre en la cotización</span>
+            <input
+              type="text"
+              value={job.name}
+              placeholder="Ej. Soporte telefono"
+              onChange={event => onUpdateJob({ name: event.target.value })}
+            />
+            <small className="muted">Este nombre aparece en el PDF y en las pestañas; no cambia el archivo importado.</small>
+          </label>
           <div className="fields">
             <label className="field">
               <span>Peso <small>g</small></span>

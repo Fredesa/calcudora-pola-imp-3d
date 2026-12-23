@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import { autoTable } from 'jspdf-autotable';
 import { money, quote } from './calculator';
+import { quoteProductName, unitRoundedForTier, type PriceTierKey } from './pricingTiers';
 import type { PrintJob, Settings } from './types';
 
 const olive: [number, number, number] = [91, 94, 69];
@@ -26,12 +27,21 @@ function fitLogoBox(imageWidth: number, imageHeight: number, boxWidth: number, b
   return { width: height * ratio, height };
 }
 
-export function createQuotePdf(jobs: PrintJob[], settings: Settings, logo: string | Uint8Array, date = new Date()) {
+export function createQuotePdf(
+  jobs: PrintJob[],
+  settings: Settings,
+  logo: string | Uint8Array,
+  date = new Date(),
+  priceTier: PriceTierKey = 'estandar',
+) {
   if (!jobs.length) throw new Error('Añade al menos una pieza para generar el PDF.');
   if (!Number.isFinite(date.getTime())) throw new Error('La fecha de cotización no es válida.');
   const items = jobs.map(job => ({ job, data: quote(job, settings) }));
   const originalTotal = items.reduce((sum, item) => sum + item.data.total, 0);
-  const roundedTotal = items.reduce((sum, item) => sum + item.data.roundedTotal, 0);
+  const roundedTotal = items.reduce((sum, item) => {
+    const unit = unitRoundedForTier(item.data.rounded, priceTier);
+    return sum + unit * item.job.quantity;
+  }, 0);
   if (!Number.isFinite(originalTotal) || !Number.isFinite(roundedTotal)) throw new Error('El total del pedido excede el rango de cálculo.');
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   doc.setProperties({ title: 'Cotización de impresión 3D — AMAPOLA', author: 'AMAPOLA', subject: 'Cotización AMAPOLA' });
@@ -66,12 +76,15 @@ export function createQuotePdf(jobs: PrintJob[], settings: Settings, logo: strin
     startY: 78,
     margin: { top: 78, bottom: 35, left: 18, right: 18 },
     head: [['PRODUCTO', 'CANTIDAD', 'PRECIO', 'TOTAL']],
-    body: items.map(({ job, data }) => [
-      job.name.replace(/\.(stl|3mf|gcode)$/i, ''),
-      String(job.quantity),
-      cash(data.rounded, 0),
-      cash(data.roundedTotal, 0),
-    ]),
+    body: items.map(({ job, data }) => {
+      const unit = unitRoundedForTier(data.rounded, priceTier);
+      return [
+        quoteProductName(job.name),
+        String(job.quantity),
+        cash(unit, 0),
+        cash(unit * job.quantity, 0),
+      ];
+    }),
     foot: [['TOTAL DEL PEDIDO', '', '', cash(roundedTotal, 0)]],
     showFoot: 'lastPage',
     theme: 'grid',

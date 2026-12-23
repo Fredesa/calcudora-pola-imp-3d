@@ -16,9 +16,15 @@ import {
   STORAGE_KEY,
   fromDraft,
   loadSettings,
-  printer,
   type Draft,
 } from './settings';
+import {
+  orderTotalRounded,
+  quoteProductName,
+  tierLabel,
+  unitRoundedForTier,
+  type PriceTierKey,
+} from './pricingTiers';
 import {
   MAX_IMPORT_FILE_SIZE,
   validateFileSize,
@@ -42,6 +48,7 @@ export function App() {
   const [pdfBusy, setPdfBusy] = useState(false);
   const [uploadErrors, setUploadErrors] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
+  const [priceTier, setPriceTier] = useState<PriceTierKey>('estandar');
   const logoRef = useRef<Uint8Array | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const activeWorker = useRef<Worker | null>(null);
@@ -57,6 +64,7 @@ export function App() {
       setJobs(restored.jobs);
       setSelected(restored.selectedId);
       if (restored.draft) setDraft(restored.draft);
+      if (restored.priceTier) setPriceTier(restored.priceTier);
       setNotice(previous => previous || 'Sesión restaurada desde este navegador.');
       initialManual.current = restored.jobs.find(job => job.analysis.kind === 'manual')?.id ?? '';
     } else {
@@ -76,8 +84,8 @@ export function App() {
     } catch {
       /* perfil incompleto */
     }
-    saveWorkspaceSnapshot({ jobs, selectedId: selected, settings: snapshotSettings });
-  }, [jobs, selected, draft, sessionReady]);
+    saveWorkspaceSnapshot({ jobs, selectedId: selected, settings: snapshotSettings, priceTier });
+  }, [jobs, selected, draft, sessionReady, priceTier]);
 
   let settings: Settings | undefined;
   let settingsError = '';
@@ -106,6 +114,15 @@ export function App() {
           cost: total.cost + result.data!.cost * result.job.quantity,
         }),
         { original: 0, rounded: 0, cost: 0 },
+      )
+    : undefined;
+  const quoteOrderTotal = allValid
+    ? orderTotalRounded(
+        jobs,
+        job => {
+          const data = results.find(row => row.job.id === job.id)?.data;
+          return data ? unitRoundedForTier(data.rounded, priceTier) : 0;
+        },
       )
     : undefined;
 
@@ -163,7 +180,7 @@ export function App() {
           const analysis = await analyze(file.name, buffer.slice(0));
           const item: PrintJob = {
             id: crypto.randomUUID(),
-            name: file.name,
+            name: quoteProductName(file.name),
             analysis,
             quantity: 1,
             gramsOverride: '',
@@ -199,44 +216,6 @@ export function App() {
     }
   }
 
-  function buildQuoteReport() {
-    if (!allValid || !settings) return undefined;
-    return {
-      application: 'Calculadora AMAPOLA · Web',
-      version: 1,
-      date: new Date().toISOString(),
-      currency: 'COP',
-      rounding: 'Precio unitario redondeado hacia arriba al múltiplo de 1.000 COP; el lote suma unidades redondeadas.',
-      printer,
-      settings,
-      totals,
-      items: results.map(result => {
-        const { positions: _positions, toolpath, ...analysis } = result.job.analysis;
-        const pathSummary = toolpath
-          ? { ...toolpath, extrusion: undefined, travel: undefined }
-          : undefined;
-        const { sourceFile: _sourceFile, ...jobRest } = result.job;
-        return { ...jobRest, analysis: { ...analysis, toolpath: pathSummary }, quote: result.data };
-      }),
-    };
-  }
-
-  function exportQuote() {
-    const report = buildQuoteReport();
-    if (!report) {
-      setNotice('Completa los datos de todas las piezas antes de exportar.');
-      return;
-    }
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
-    );
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `cotizacion-amapola-${new Date().toISOString().slice(0, 10)}.json`;
-    anchor.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
   async function logoBytes() {
     if (logoRef.current) return logoRef.current;
     const response = await fetch(pdfLogoAsset);
@@ -251,7 +230,7 @@ export function App() {
     }
     setPdfBusy(true);
     try {
-      await downloadQuotePdf(jobs, settings, await logoBytes());
+      await downloadQuotePdf(jobs, settings, await logoBytes(), priceTier);
     } catch (error) {
       setNotice(`No se pudo crear el PDF: ${message(error)}`);
     } finally {
@@ -338,15 +317,22 @@ export function App() {
           <StepCosts draft={draft} setDraft={setDraft} settingsError={settingsError} onSave={saveSettings} />
         </StepShell>
         <StepShell step="03" title="Precios" lead="Costo real y tres niveles de venta sugeridos.">
-          <StepPricing results={results} allValid={allValid} totals={totals} />
-          {allValid && totals && (
+          <StepPricing
+            results={results}
+            allValid={allValid}
+            totals={totals}
+            priceTier={priceTier}
+            onPriceTier={setPriceTier}
+          />
+          {allValid && quoteOrderTotal !== undefined && (
             <p className="total-line">
-              Total pedido recomendado: <strong>{money(totals.rounded, 0)}</strong>
+              Total del pedido ({tierLabel(priceTier)}):{' '}
+              <strong>{money(quoteOrderTotal, 0)}</strong>
             </p>
           )}
         </StepShell>
         <StepShell step="04" title="Cotización PDF" lead="Descarga para enviar a tu cliente.">
-          <StepPdf disabled={!allValid} busy={pdfBusy} onPdf={() => void exportPdf()} onJson={exportQuote} />
+          <StepPdf disabled={!allValid} busy={pdfBusy} onPdf={() => void exportPdf()} />
         </StepShell>
         <footer className="site-footer">
           <p>AMAPOLA · Calculadora en pesos colombianos. Tus archivos no se suben a un servidor.</p>

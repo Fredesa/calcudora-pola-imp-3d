@@ -320,11 +320,42 @@ input {
   margin-bottom: 1rem;
 }
 
-.tier-card {
+.tier-picker-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+}
+
+.tier-card,
+.tier-card-btn {
   padding: 1rem;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg);
+  text-align: left;
+  width: 100%;
+}
+
+.tier-card-btn {
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.tier-card-btn:hover {
+  border-color: var(--accent);
+}
+
+.tier-card-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.quote-name-field {
+  margin-top: 0.75rem;
+}
+
+.quote-name-field small {
+  margin-top: 0.25rem;
 }
 
 .tier-card.tier-featured {

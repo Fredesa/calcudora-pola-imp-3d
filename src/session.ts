@@ -1,3 +1,4 @@
+import type { PriceTierKey } from './pricingTiers';
 import { withFixedSettings, type Analysis, type PrintJob, type Settings } from './types';
 
 export const SESSION_KEY = 'amapola-web-session-v1';
@@ -13,6 +14,7 @@ export type WorkspaceSnapshot = {
   savedAt: string;
   selectedId: string;
   settings?: Settings;
+  priceTier?: PriceTierKey;
   jobs: StoredJob[];
 };
 
@@ -45,12 +47,14 @@ export function saveWorkspaceSnapshot(snapshot: {
   jobs: PrintJob[];
   selectedId: string;
   settings?: Settings;
+  priceTier?: PriceTierKey;
 }) {
   const payload: WorkspaceSnapshot = {
     version: 1,
     savedAt: new Date().toISOString(),
     selectedId: snapshot.selectedId,
     settings: snapshot.settings,
+    priceTier: snapshot.priceTier,
     jobs: snapshot.jobs.map(stripJob),
   };
   try {
@@ -64,6 +68,7 @@ export function restoreWorkspaceFromLocal(): {
   jobs: PrintJob[];
   selectedId: string;
   draft?: Draft;
+  priceTier?: PriceTierKey;
 } | undefined {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
@@ -78,10 +83,13 @@ export function restoreWorkspaceFromLocal(): {
       hoursOverride: stored.hoursOverride,
       analysis: stored.analysis,
     }));
+    const priceTier = parsed.priceTier;
+    const validTier = priceTier === 'rapido' || priceTier === 'estandar' || priceTier === 'premium' ? priceTier : undefined;
     return {
       jobs,
       selectedId: jobs.some(j => j.id === parsed.selectedId) ? parsed.selectedId : jobs[0].id,
       draft: parsed.settings ? settingsToDraft(parsed.settings) : undefined,
+      priceTier: validTier,
     };
   } catch {
     return undefined;
