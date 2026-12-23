@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createQuotePdf } from './pdf';
 import { defaults, type PrintJob } from './types';
 
-const logo = new Uint8Array(readFileSync(new URL('./assets/amapola.jpeg', import.meta.url)));
+const logo = new Uint8Array(readFileSync(new URL('./assets/amapola-pdf-logo.png', import.meta.url)));
 const job: PrintJob = {
   id: 'test', name: 'Figura personalizada.stl', quantity: 3, gramsOverride: '25', hoursOverride: '2',
   analysis: { kind: 'manual', warnings: [] },

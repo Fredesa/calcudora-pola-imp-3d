@@ -9,6 +9,12 @@ const cream: [number, number, number] = [250, 248, 243];
 const ink: [number, number, number] = [53, 56, 46];
 const clean = (text: string) => text.replace(/[\u00a0\u202f]/g, ' ');
 
+function logoFormat(logo: string | Uint8Array): 'PNG' | 'JPEG' {
+  if (typeof logo === 'string') return logo.includes('image/png') ? 'PNG' : 'JPEG';
+  if (logo.length >= 4 && logo[0] === 0x89 && logo[1] === 0x50 && logo[2] === 0x4e && logo[3] === 0x47) return 'PNG';
+  return 'JPEG';
+}
+
 function fitLogoBox(imageWidth: number, imageHeight: number, boxWidth: number, boxHeight: number) {
   const ratio = imageWidth / imageHeight;
   const boxRatio = boxWidth / boxHeight;
@@ -35,6 +41,7 @@ export function createQuotePdf(jobs: PrintJob[], settings: Settings, logo: strin
   const cash = (value: number, decimals = 2) => clean(money(value, decimals));
   const logoBox = { w: 52, h: 50 };
   const image = doc.getImageProperties(logo);
+  const format = logoFormat(logo);
   const fitted = fitLogoBox(image.width, image.height, logoBox.w, logoBox.h);
   const logoX = 210 - 18 - fitted.width;
   const logoY = 10 + (logoBox.h - fitted.height) / 2;
@@ -49,7 +56,7 @@ export function createQuotePdf(jobs: PrintJob[], settings: Settings, logo: strin
     doc.setFontSize(11);
     doc.text(`FECHA: ${formatDate.format(date)}`, 18, 46);
     doc.text('EMISOR: Impresiones 3D AMAPOLA', 18, 54);
-    doc.addImage(logo, 'JPEG', logoX, logoY, fitted.width, fitted.height, 'amapola-logo');
+    doc.addImage(logo, format, logoX, logoY, fitted.width, fitted.height, 'amapola-logo', 'FAST');
     doc.setDrawColor(...terracotta);
     doc.setLineWidth(.7);
     doc.line(18, 70, 192, 70);

@@ -26,7 +26,7 @@ import {
   type PrintJob,
   type Settings,
 } from './types';
-import logoAsset from './assets/amapola.jpeg';
+import pdfLogoAsset from './assets/amapola-pdf-logo.png';
 
 const message = (error: unknown) => (error instanceof Error ? error.message : 'Ocurrió un error inesperado.');
 type Result = { job: PrintJob; data?: ReturnType<typeof quote>; error?: string };
@@ -239,7 +239,7 @@ export function App() {
 
   async function logoBytes() {
     if (logoRef.current) return logoRef.current;
-    const response = await fetch(logoAsset);
+    const response = await fetch(pdfLogoAsset);
     logoRef.current = new Uint8Array(await response.arrayBuffer());
     return logoRef.current;
   }
