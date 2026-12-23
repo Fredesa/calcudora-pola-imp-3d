@@ -113,7 +113,7 @@ export interface PrintJob {
   quantity: number;
   gramsOverride: string;
   hoursOverride: string;
-  /** Copia local del G-code importado, para archivarlo en Obsidian al guardar. */
+  /** Copia local del G-code importado (solo referencia en el navegador). */
   sourceFile?: {
     originalName: string;
     storageName: string;
