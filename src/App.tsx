@@ -20,8 +20,7 @@ import {
   type Draft,
 } from './settings';
 import {
-  MAX_GCODE_FILE_SIZE,
-  MAX_MESH_FILE_SIZE,
+  MAX_IMPORT_FILE_SIZE,
   validateFileSize,
   type Analysis,
   type PrintJob,
@@ -332,7 +331,7 @@ export function App() {
             onAddManual={addManual}
           />
           <p className="fine-print">
-            STL / 3MF hasta {MAX_MESH_FILE_SIZE / 1024 / 1024} MB · G-code hasta {MAX_GCODE_FILE_SIZE / 1024 / 1024} MB · máx. 10 piezas
+            Hasta {MAX_IMPORT_FILE_SIZE / 1024 / 1024} MB por archivo · máx. 10 piezas
           </p>
         </StepShell>
         <StepShell step="02" title="Tus costos" lead="Ajusta material, energía y rentabilidad en COP.">

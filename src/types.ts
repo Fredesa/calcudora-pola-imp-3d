@@ -1,25 +1,29 @@
-/** STL / 3MF */
-export const MAX_MESH_FILE_SIZE = 100 * 1024 * 1024;
-/** G-code de texto */
-export const MAX_GCODE_FILE_SIZE = 500 * 1024 * 1024;
-/** @deprecated Usa MAX_MESH_FILE_SIZE o MAX_GCODE_FILE_SIZE según extensión */
-export const MAX_FILE_SIZE = MAX_MESH_FILE_SIZE;
+/** Límite único de importación (STL, 3MF, G-code) */
+export const MAX_IMPORT_FILE_SIZE = 500 * 1024 * 1024;
+/** @deprecated Usa MAX_IMPORT_FILE_SIZE */
+export const MAX_MESH_FILE_SIZE = MAX_IMPORT_FILE_SIZE;
+/** @deprecated Usa MAX_IMPORT_FILE_SIZE */
+export const MAX_GCODE_FILE_SIZE = MAX_IMPORT_FILE_SIZE;
+export const MAX_FILE_SIZE = MAX_IMPORT_FILE_SIZE;
+
+const sizeLimitMessage = `El archivo debe pesar entre 1 byte y ${MAX_IMPORT_FILE_SIZE / 1024 / 1024} MB.`;
 
 export function validateMeshFileSize(size: number): void {
-  if (!Number.isInteger(size) || size < 1 || size > MAX_MESH_FILE_SIZE) {
-    throw new Error(`El archivo debe pesar entre 1 byte y ${MAX_MESH_FILE_SIZE / 1024 / 1024} MB.`);
+  if (!Number.isInteger(size) || size < 1 || size > MAX_IMPORT_FILE_SIZE) {
+    throw new Error(sizeLimitMessage);
   }
 }
 
 export function validateGcodeFileSize(size: number): void {
-  if (!Number.isInteger(size) || size < 1 || size > MAX_GCODE_FILE_SIZE) {
-    throw new Error(`El G-code debe pesar entre 1 byte y ${MAX_GCODE_FILE_SIZE / 1024 / 1024} MB.`);
+  if (!Number.isInteger(size) || size < 1 || size > MAX_IMPORT_FILE_SIZE) {
+    throw new Error(sizeLimitMessage);
   }
 }
 
-export function validateFileSize(size: number, fileName?: string): void {
-  if (/\.gcode$/i.test(fileName ?? '')) validateGcodeFileSize(size);
-  else validateMeshFileSize(size);
+export function validateFileSize(size: number, _fileName?: string): void {
+  if (!Number.isInteger(size) || size < 1 || size > MAX_IMPORT_FILE_SIZE) {
+    throw new Error(sizeLimitMessage);
+  }
 }
 
 export interface Settings {

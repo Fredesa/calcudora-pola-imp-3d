@@ -447,3 +447,142 @@ input {
   font-size: 0.85rem;
   padding: 1rem 0;
 }
+
+.preview {
+  margin: 1rem 0 0;
+}
+
+.viewer {
+  height: 280px;
+  background: radial-gradient(ellipse at center, #344740, #182824);
+  border-radius: var(--radius);
+  position: relative;
+  overflow: hidden;
+}
+
+.preview:has(.toolpath-controls) .viewer {
+  height: 320px;
+}
+
+.viewer canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+
+.viewer-placeholder {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #d4decb;
+  text-align: center;
+  padding: 1.5rem;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.viewer-placeholder > span {
+  font-size: 3.5rem;
+  color: var(--accent);
+  line-height: 1.1;
+  margin-bottom: 0.75rem;
+}
+
+.viewer-placeholder p {
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.viewer-placeholder small {
+  font-size: 0.7rem;
+  color: #a7b6a4;
+  margin-top: 0.5rem;
+}
+
+.viewer-hint {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #c7d8bb;
+  font-size: 0.65rem;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.toolpath-controls {
+  padding: 0.75rem 0 0.25rem;
+}
+
+.toolpath-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+}
+
+.toolpath-legend span,
+.toolpath-legend label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.toolpath-legend input {
+  accent-color: var(--accent-dark);
+}
+
+.toolpath-legend i {
+  width: 12px;
+  height: 3px;
+  display: inline-block;
+}
+
+.print-color {
+  background: #648227;
+}
+
+.travel-color {
+  background: #3883b0;
+}
+
+.layer-selector {
+  display: block;
+  margin: 1rem 0 0.5rem;
+}
+
+.layer-selector > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.layer-selector strong {
+  font-weight: 600;
+  color: var(--accent-dark);
+}
+
+.layer-selector input {
+  width: 100%;
+  accent-color: var(--accent-dark);
+  margin-top: 0.5rem;
+}
+
+.toolpath-controls > small {
+  font-size: 0.65rem;
+  color: var(--muted);
+  line-height: 1.5;
+  display: block;
+  margin-top: 0.5rem;
+}

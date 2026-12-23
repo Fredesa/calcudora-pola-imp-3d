@@ -179,18 +179,18 @@ describe('límites de importación', () => {
   it('rechaza formatos incorrectos, archivos vacíos o excesivos', () => {
     expect(() => parseFile('x.obj', buffer(strToU8('x')))).toThrow(/Formato/);
     expect(() => parseFile('x.stl', new ArrayBuffer(0))).toThrow();
-    expect(() => parseFile('x.stl', new ArrayBuffer(MAX_MESH_FILE_SIZE + 1))).toThrow(/100 MB/);
+    expect(() => parseFile('x.stl', new ArrayBuffer(MAX_MESH_FILE_SIZE + 1))).toThrow(/500 MB/);
     expect(() => parseFile('x.gcode', new ArrayBuffer(MAX_GCODE_FILE_SIZE + 1))).toThrow(/500 MB/);
   });
   it('permite límites de malla y G-code', () => {
     expect(() => validateMeshFileSize(1)).not.toThrow();
     expect(() => validateMeshFileSize(MAX_MESH_FILE_SIZE)).not.toThrow();
-    expect(() => validateMeshFileSize(MAX_MESH_FILE_SIZE + 1)).toThrow(/100 MB/);
+    expect(() => validateMeshFileSize(MAX_MESH_FILE_SIZE + 1)).toThrow(/500 MB/);
     expect(() => validateGcodeFileSize(MAX_GCODE_FILE_SIZE)).not.toThrow();
     expect(() => validateGcodeFileSize(MAX_GCODE_FILE_SIZE + 1)).toThrow(/500 MB/);
-    expect(() => validateFileSize(104857600, 'x.stl')).not.toThrow();
-    expect(() => validateFileSize(104857601, 'x.stl')).toThrow();
-    expect(() => validateFileSize(500 * 1024 * 1024, 'x.gcode')).not.toThrow();
+    expect(() => validateFileSize(MAX_MESH_FILE_SIZE, 'x.stl')).not.toThrow();
+    expect(() => validateFileSize(MAX_MESH_FILE_SIZE + 1, 'x.stl')).toThrow(/500 MB/);
+    expect(() => validateFileSize(MAX_GCODE_FILE_SIZE, 'x.gcode')).not.toThrow();
     expect(() => validateFileSize(0)).toThrow();
     expect(() => validateFileSize(NaN)).toThrow();
   });

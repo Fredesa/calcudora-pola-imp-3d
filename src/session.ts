@@ -22,10 +22,18 @@ function settingsToDraft(settings: Settings): Draft {
   ) as Draft;
 }
 
+function analysisForStorage(analysis: Analysis): Analysis {
+  const { positions: _positions, toolpath, ...rest } = analysis;
+  if (!toolpath) return rest;
+  const { extrusion: _e, travel: _t, ...toolpathMeta } = toolpath;
+  return { ...rest, toolpath: { ...toolpathMeta, extrusion: new Float32Array(0), travel: new Float32Array(0) } };
+}
+
 function stripJob(job: PrintJob): StoredJob {
-  const { sourceFile, ...rest } = job;
+  const { sourceFile, analysis, ...rest } = job;
   return {
     ...rest,
+    analysis: analysisForStorage(analysis),
     sourceFileMeta: sourceFile ? {
       originalName: sourceFile.originalName,
       storageName: sourceFile.storageName,

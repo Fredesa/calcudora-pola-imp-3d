@@ -14,6 +14,10 @@ export function Viewer({ positions, toolpath }: { positions?: Float32Array; tool
   const [showTravel, setShowTravel] = useState(!(toolpath?.extrusion?.length));
   const hasGeometry = Boolean(positions?.length || toolpath?.extrusion?.length || toolpath?.travel?.length);
   useEffect(() => {
+    setLayer(toolpath?.layers.length ?? 0);
+    setShowTravel(!(toolpath?.extrusion?.length));
+  }, [toolpath]);
+  useEffect(() => {
     setError('');
     if (!hasGeometry || !container.current) return;
     const host = container.current;
@@ -45,18 +49,30 @@ export function Viewer({ positions, toolpath }: { positions?: Float32Array; tool
       const material = new THREE.MeshStandardMaterial({ color: '#d9f879', roughness: 0.48, metalness: 0.15, side: THREE.DoubleSide });
       materials.push(material); group.add(new THREE.Mesh(geometry, material));
       box = geometry.boundingBox!;
-    } else if (toolpath) {
+    } else if (toolpath?.extrusion?.length || toolpath?.travel?.length) {
       const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e10);
       clippingPlane.current = plane;
-      const printGeometry = makeGeometry(toolpath.extrusion);
-      const travelGeometry = makeGeometry(toolpath.travel);
-      const printMaterial = new THREE.LineBasicMaterial({ color: '#d9f879', clippingPlanes: [plane] });
-      const travelMaterial = new THREE.LineBasicMaterial({ color: '#6eb9e6', transparent: true, opacity: .45, clippingPlanes: [plane] });
-      materials.push(printMaterial, travelMaterial);
-      group.add(new THREE.LineSegments(printGeometry, printMaterial));
-      const travel = new THREE.LineSegments(travelGeometry, travelMaterial);
-      group.add(travel); travelObject.current = travel;
-      box = (toolpath.extrusion.length ? printGeometry : travelGeometry).boundingBox!;
+      const extrusion = toolpath.extrusion ?? new Float32Array(0);
+      const travelPts = toolpath.travel ?? new Float32Array(0);
+      let printGeometry: THREE.BufferGeometry | undefined;
+      let travelGeometry: THREE.BufferGeometry | undefined;
+      if (extrusion.length >= 6) {
+        printGeometry = makeGeometry(extrusion);
+        const printMaterial = new THREE.LineBasicMaterial({ color: '#d9f879', clippingPlanes: [plane] });
+        materials.push(printMaterial);
+        group.add(new THREE.LineSegments(printGeometry, printMaterial));
+      }
+      if (travelPts.length >= 6) {
+        travelGeometry = makeGeometry(travelPts);
+        const travelMaterial = new THREE.LineBasicMaterial({ color: '#6eb9e6', transparent: true, opacity: .45, clippingPlanes: [plane] });
+        materials.push(travelMaterial);
+        const travel = new THREE.LineSegments(travelGeometry, travelMaterial);
+        group.add(travel);
+        travelObject.current = travel;
+      }
+      const boundsFrom = printGeometry ?? travelGeometry;
+      if (!boundsFrom?.boundingBox) return;
+      box = boundsFrom.boundingBox;
     } else return;
     const center = box.getCenter(new THREE.Vector3());
     centerZ.current = center.z;
