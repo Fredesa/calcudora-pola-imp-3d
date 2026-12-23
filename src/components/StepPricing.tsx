@@ -1,5 +1,7 @@
 import { money, type quote } from '../calculator';
+import { productionCostSegments, salePriceSegments } from '../costBar';
 import { buildPriceTiers, orderTotalRounded, type TierQuote } from '../pricingTiers';
+import { CostStackBar } from './CostStackBar';
 import type { PrintJob } from '../types';
 
 type Row = { job: PrintJob; data?: ReturnType<typeof quote>; error?: string };
@@ -41,11 +43,27 @@ export function StepPricing({
             <h3>{tier.label}</h3>
             <p>{tier.hint}</p>
             <strong>{allValid ? money(tier.lotRounded, 0) : '—'}</strong>
-            <span>total pedido · COP</span>
+            <span>total del pedido</span>
           </article>
         ))}
         {!sample && <p className="muted">Completa gramos y tiempo para ver precios.</p>}
       </div>
+      {sample && (
+        <>
+          <CostStackBar
+            title="Composición del costo de producción"
+            segments={productionCostSegments(sample.breakdown)}
+            totalLabel="Costo unitario"
+            totalValue={sample.cost}
+          />
+          <CostStackBar
+            title="Composición del precio recomendado (unidad)"
+            segments={salePriceSegments(sample)}
+            totalLabel="Precio unitario"
+            totalValue={sample.rounded}
+          />
+        </>
+      )}
       {sample && (
         <div className="breakdown">
           <h3>Desglose recomendado · {sample ? results.find(row => row.data === sample)?.job.name ?? 'Pieza' : 'Pieza'}</h3>

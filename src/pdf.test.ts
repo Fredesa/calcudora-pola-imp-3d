@@ -17,6 +17,9 @@ describe('cotización PDF AMAPOLA', () => {
     expect(text.startsWith('%PDF-')).toBe(true);
     expect(report.filename).toBe('Cotizacion_AMAPOLA_2026-10-30.pdf');
     expect(text).toContain('/Subtype /Image');
+    expect(text).not.toContain('Original:');
+    expect(text).not.toContain('MONEDA');
+    expect(text).not.toContain('redonde');
     expect(report.doc.internal.pageSize.getWidth()).toBeCloseTo(210);
     expect(report.roundedTotal).toBeGreaterThanOrEqual(report.originalTotal);
     expect(report.roundedTotal % 1000).toBe(0);
